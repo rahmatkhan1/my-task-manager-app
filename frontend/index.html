@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Task Manager App</h1>
+
+    <div class="row">
+      <input type="text" id="taskInput" placeholder="Enter task">
+      <button onclick="addTask()">Add</button>
+    </div>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:3000";
+
+    async function loadTasks() {
+      const res = await fetch(`${API_URL}/tasks`);
+      const tasks = await res.json();
+      const list = document.getElementById("taskList");
+      list.innerHTML = "";
+
+      tasks.forEach(task => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${task.name}</span>`;
+
+        const delBtn = document.createElement("button");
+        delBtn.innerHTML = "❌";
+        delBtn.className = "delete-btn";
+        delBtn.onclick = async () => {
+          await fetch(`${API_URL}/tasks/${task.id}`, { method: "DELETE" });
+          loadTasks();
+        };
+
+        li.appendChild(delBtn);
+        list.appendChild(li);
+      });
+    }
+
+    async function addTask() {
+      const input = document.getElementById("taskInput");
+      const name = input.value.trim();
+      if (!name) return;
+      await fetch(`${API_URL}/tasks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name })
+      });
+      input.value = "";
+      loadTasks();
+    }
+
+    loadTasks();
+  </script>
+</body>
+</html>
